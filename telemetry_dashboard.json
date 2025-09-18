@@ -1,0 +1,15 @@
+[
+  {"id":"flow-telemetry","type":"tab","label":"Telemetry Dashboard"},
+  {"id":"mqtt-broker","type":"mqtt-broker","name":"Local Broker","broker":"127.0.0.1","port":"1883","clientid":"node-red","usetls":false},
+  {"id":"in-telemetry","type":"mqtt in","z":"flow-telemetry","name":"MQTT telemetry","topic":"devices/+/telemetry","qos":"0","datatype":"auto","broker":"mqtt-broker","x":140,"y":80,"wires":[["json-parse","latest-telemetry"]]},
+  {"id":"json-parse","type":"json","z":"flow-telemetry","name":"parse JSON","x":340,"y":80,"wires":[["pm25-chart","co2-gauge","table","debug-log"]]},
+  {"id":"debug-log","type":"debug","z":"flow-telemetry","name":"console","active":false,"tosidebar":true,"console":false,"tostatus":false,"complete":"payload","targetType":"msg","x":550,"y":40,"wires":[]},
+  {"id":"ui-tab","type":"ui_tab","z":"flow-telemetry","name":"Monitor","icon":"dashboard"},
+  {"id":"ui-group-main","type":"ui_group","z":"flow-telemetry","name":"Live","tab":"ui-tab","order":1,"disp":true,"width":12},
+  {"id":"pm25-chart","type":"ui_chart","z":"flow-telemetry","name":"PM2.5","group":"ui-group-main","order":1,"width":6,"height":4,"label":"PM2.5 (µg/m³)","chartType":"line","legend":"false","xformat":"HH:mm:ss","interpolate":"linear","nodata":"waiting...","dot":false,"ymin":"0","ymax":"","removeOlder":"12","removeOlderPoints":"","removeOlderUnit":"3600","cutout":"0","useOneColor":false,"x":550,"y":80,"wires":[[],[]]},
+  {"id":"co2-gauge","type":"ui_gauge","z":"flow-telemetry","name":"CO₂","group":"ui-group-main","order":2,"width":3,"height":3,"gtype":"gage","title":"CO₂ (ppm)","label":"ppm","format":"{{value}}","min":0,"max":"2000","colors":["#00b500","#e6e600","#ca3838"],"x":550,"y":120,"wires":[]},
+  {"id":"table","type":"ui_table","z":"flow-telemetry","group":"ui-group-main","name":"Latest","order":3,"width":12,"height":4,"columns":[{"field":"device_id","title":"Device"},{"field":"ts","title":"TS"},{"field":"sensors.pm2_5","title":"PM2.5"},{"field":"sensors.pm10","title":"PM10"},{"field":"sensors.co2","title":"CO₂"},{"field":"sensors.tvoc","title":"TVOC"},{"field":"sensors.temperature","title":"Temp"},{"field":"sensors.humidity","title":"Hum"}],"outputs":0,"x":550,"y":160,"wires":[]},
+  {"id":"latest-telemetry","type":"function","z":"flow-telemetry","name":"extract values","func":"let o = JSON.parse(msg.payload || '{}');\nlet row = { device_id:o.device_id, ts:o.ts, \n  'sensors.pm2_5': o.sensors?.pm2_5, 'sensors.pm10':o.sensors?.pm10, 'sensors.co2':o.sensors?.co2,\n  'sensors.tvoc':o.sensors?.tvoc, 'sensors.temperature':o.sensors?.temperature, 'sensors.humidity':o.sensors?.humidity };\nreturn [{payload: row}, {payload: o.sensors?.pm2_5}, {payload: o.sensors?.co2}];","outputs":3,"noerr":0,"x":350,"y":140,"wires":[["table"],["pm25-chart"],["co2-gauge"]]}
+]
+
+

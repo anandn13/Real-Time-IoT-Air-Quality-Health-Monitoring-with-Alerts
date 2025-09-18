@@ -1,0 +1,109 @@
+[
+  {
+    "id": "mqtt-alert-flow",
+    "type": "tab",
+    "label": "Alerts + Dashboard"
+  },
+  {
+    "id": "mqtt-broker",
+    "type": "mqtt-broker",
+    "name": "Local Broker",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "node-red",
+    "usetls": false
+  },
+  {
+    "id": "n1",
+    "type": "mqtt in",
+    "z": "mqtt-alert-flow",
+    "name": "MQTT alerts",
+    "topic": "devices/+/alerts",
+    "qos": "1",
+    "broker": "mqtt-broker",
+    "x": 140,
+    "y": 80,
+    "wires": [["n2"]]
+  },
+  {
+    "id": "n2",
+    "type": "json",
+    "z": "mqtt-alert-flow",
+    "name": "parse JSON",
+    "x": 320,
+    "y": 80,
+    "wires": [["n3","n4"]]
+  },
+  {
+    "id": "n3",
+    "type": "debug",
+    "z": "mqtt-alert-flow",
+    "name": "console",
+    "active": false,
+    "x": 520,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "ui-tab",
+    "type": "ui_tab",
+    "z": "mqtt-alert-flow",
+    "name": "Monitor",
+    "icon": "dashboard"
+  },
+  {
+    "id": "ui-group",
+    "type": "ui_group",
+    "z": "mqtt-alert-flow",
+    "name": "Alerts",
+    "tab": "ui-tab",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "n4",
+    "type": "ui_text",
+    "z": "mqtt-alert-flow",
+    "group": "ui-group",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "name": "Latest Alert",
+    "label": "Latest Alert",
+    "format": "{{msg.payload.alert_type}} @ {{msg.payload.ts}}",
+    "x": 520,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "n5",
+    "type": "function",
+    "z": "mqtt-alert-flow",
+    "name": "build FCM body",
+    "func": "var alert = msg.payload;\nvar body = {\n  to: '/topics/alerts',\n  priority: 'high',\n  notification: {\n    title: 'Alert: ' + (alert.alert_type || 'unknown'),\n    body: 'Device: ' + (alert.device_id || 'unknown')\n  },\n  data: alert\n};\nmsg.headers = { 'Content-Type': 'application/json' };\nmsg.payload = body;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 320,
+    "y": 200,
+    "wires": [["n6"]]
+  },
+  {
+    "id": "n6",
+    "type": "http request",
+    "z": "mqtt-alert-flow",
+    "name": "FCM push (optional)",
+    "method": "POST",
+    "ret": "txt",
+    "url": "https://fcm.googleapis.com/fcm/send",
+    "x": 540,
+    "y": 200,
+    "headers": [
+      {"key": "Content-Type", "value": "application/json"},
+      {"key": "Authorization", "value": "key YOUR_SERVER_KEY_HERE"}
+    ],
+    "wires": [[]]
+  }
+]
+
+

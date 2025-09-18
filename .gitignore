@@ -1,0 +1,28 @@
+# General
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+build/
+
+# Python
+__pycache__/
+.venv/
+*.egg-info/
+
+# Android/Gradle
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# Arduino/PlatformIO
+.pio/
+.vscode/
+
+# Models
+ml/air_model.h5
+ml/air_model.tflite
+
+
