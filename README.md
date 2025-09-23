@@ -108,9 +108,9 @@ MIT — see `LICENSE`.
 ---
 
 ## 📣 Contact
-- Name: YOUR NAME HERE
-- Email: your.email@example.com
-- GitHub: https://github.com/your-username
-- LinkedIn: https://www.linkedin.com/in/your-handle
+- Name: T Anandha Bagavathi
+- Email: anandhabagavathi14@gmail.com
+- GitHub: anandn13
 
 Open an issue for bugs and feature requests. For security matters, follow `SECURITY.md`.
+
